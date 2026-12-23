@@ -16,7 +16,7 @@
 - [x] Permisos de API: anónimos sin acceso; funciones internas revocadas de `anon`.
 - [x] Prueba: padre 1 crea un deportista y lo ve; padre 2 no ve nada del padre 1 ni puede registrarle un pago.
 - [x] Prueba: un padre registra pago como "pendiente" y no puede confirmarlo.
-- [ ] Prueba del administrador: confirmar el pago (pendiente: cuenta de admin bloqueada por límite de Supabase al crear cuentas).
+- [x] Prueba del administrador (23/12/2026): la cuenta admin se creó, su perfil tiene rol admin, ve los pagos del club y confirmó el pago de prueba (pendiente → confirmado).
 - [ ] Activar "Leaked password protection" en Supabase (Authentication → Sign In / Providers → Password). Lo hace el dueño.
 - [ ] Documentar copias de seguridad y cómo exportar/eliminar datos de una familia.
 - [ ] Borrar datos de prueba (deportista "PRUEBA" y su pago) antes de usar datos reales.
