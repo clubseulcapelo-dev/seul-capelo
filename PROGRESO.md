@@ -8,14 +8,19 @@
 - [x] Página de bienvenida con logo y colores del club.
 - [x] `.env*` ignorado por Git (las claves no se suben).
 
-### Pendiente (necesita tu cuenta)
-- [ ] Crear repositorio en GitHub y subir el código.
-- [ ] Crear proyecto en Supabase (plan gratis por ahora).
-- [ ] Guardar claves de Supabase en `.env.local` (lo hacemos juntos).
-- [ ] Crear tablas: club, deportista, representante, salud, consentimientos, pago (todas con `club_id`).
-- [ ] Activar seguridad por filas (RLS) en cada tabla.
-- [ ] Probar acceso con dos padres de prueba y un administrador de prueba.
+- [x] Repositorio en GitHub (`clubseulcapelo-dev/seul-capelo`, privado) con el código subido.
+- [x] Proyecto Supabase `seul-capelo` (región Americas, plan Free).
+- [x] Clave pública guardada en `.env.local` (no se sube a GitHub).
+- [x] Tablas creadas con `club_id`: clubs, perfiles, deportistas, deportista_medidas, representantes, salud, consentimientos, pagos, vinculos. Archivo: `supabase/migrations/0001_inicio.sql`.
+- [x] Seguridad por filas (RLS) activa en las 9 tablas.
+- [x] Permisos de API: anónimos sin acceso; funciones internas revocadas de `anon`.
+- [x] Prueba: padre 1 crea un deportista y lo ve; padre 2 no ve nada del padre 1 ni puede registrarle un pago.
+- [x] Prueba: un padre registra pago como "pendiente" y no puede confirmarlo.
+- [ ] Prueba del administrador: confirmar el pago (pendiente: cuenta de admin bloqueada por límite de Supabase al crear cuentas).
+- [ ] Activar "Leaked password protection" en Supabase (Authentication → Sign In / Providers → Password). Lo hace el dueño.
 - [ ] Documentar copias de seguridad y cómo exportar/eliminar datos de una familia.
+- [ ] Borrar datos de prueba (deportista "PRUEBA" y su pago) antes de usar datos reales.
+- [ ] Borrar `cuentas-prueba-PRIVADO.txt` después de guardar las contraseñas en el gestor.
 
 ### Decisiones tomadas
 - Plan de Claude Code: Pro.
