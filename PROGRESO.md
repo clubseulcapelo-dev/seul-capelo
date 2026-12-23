@@ -22,7 +22,7 @@
 - [x] Corregido: borrar una cuenta de usuario ya no se bloquea por filas que creó (`0003_borrado_cuentas.sql`).
 - [ ] Probar el borrado de una cuenta de prueba (se intentó, pero la herramienta pidió confirmación y expiró; pendiente).
 - [ ] Pasar a plan Pro de Supabase antes de datos reales (copias automáticas).
-- [ ] Borrar datos de prueba (deportista "PRUEBA" y su pago) antes de usar datos reales.
+- [x] Datos de prueba borrados (deportista "PRUEBA", su pago y sus vínculos). Quedan las 3 cuentas de prueba y el club.
 - [ ] Borrar `cuentas-prueba-PRIVADO.txt` después de guardar las contraseñas en el gestor.
 
 ### Decisiones tomadas
