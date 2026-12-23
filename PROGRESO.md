@@ -17,7 +17,7 @@
 - [x] Prueba: padre 1 crea un deportista y lo ve; padre 2 no ve nada del padre 1 ni puede registrarle un pago.
 - [x] Prueba: un padre registra pago como "pendiente" y no puede confirmarlo.
 - [x] Prueba del administrador (23/12/2026): la cuenta admin se creó, su perfil tiene rol admin, ve los pagos del club y confirmó el pago de prueba (pendiente → confirmado).
-- [ ] Activar "Leaked password protection" en Supabase (Authentication → Sign In / Providers → Password). Lo hace el dueño.
+- [ ] Activar "Leaked password protection" en Supabase (Authentication → Sign In / Providers → Password). Solo disponible en plan Pro: activarla junto con el paso a Pro, antes de datos reales. Decisión del dueño: seguir en Free por ahora.
 - [x] Documentar copias de seguridad y cómo exportar/eliminar datos de una familia: `docs/copias-y-datos.md`.
 - [x] Corregido: borrar una cuenta de usuario ya no se bloquea por filas que creó (`0003_borrado_cuentas.sql`).
 - [ ] Probar el borrado de una cuenta de prueba (se intentó, pero la herramienta pidió confirmación y expiró; pendiente).
