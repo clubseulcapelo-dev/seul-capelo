@@ -11,11 +11,13 @@ export function FormularioFicha({
   valores = {},
   editar = false,
   error,
+  fotoUrl = null,
 }: {
   accion: (formData: FormData) => Promise<void>;
   valores?: Valores;
   editar?: boolean;
   error?: string;
+  fotoUrl?: string | null;
 }) {
   const v = (campo: string) => valores[campo] ?? "";
   const entrenoAntes = !!valores.cinturon && valores.cinturon !== "blanco";
@@ -30,6 +32,18 @@ export function FormularioFicha({
 
       <fieldset className="flex flex-col gap-4">
         <legend className="text-lg font-semibold text-[#084E96]">Datos del deportista</legend>
+        <div className="flex items-center gap-4 rounded-md bg-zinc-50 p-3">
+          {fotoUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={fotoUrl} alt="Foto actual del deportista" className="h-20 w-20 rounded-full object-cover" />
+          ) : (
+            <div className="flex h-20 w-20 items-center justify-center rounded-full bg-zinc-200 text-xs text-zinc-500">Sin foto</div>
+          )}
+          <label className="flex flex-1 flex-col gap-1 text-sm font-medium">
+            Foto del deportista (JPG, PNG o WebP, máximo 5 MB)
+            <input name="foto" type="file" accept="image/jpeg,image/png,image/webp" className={CLASE_CAMPO} />
+          </label>
+        </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="flex flex-col gap-1 text-sm font-medium">
             Nombres *

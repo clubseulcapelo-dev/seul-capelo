@@ -49,6 +49,11 @@ export default async function PaginaPagos({
     .reduce((suma, p) => suma + Number(p.valor), 0);
   const saldo = saldoMensualidad(Number(d.mensualidad), pagadoMes);
 
+  // Pagos de la mensualidad de este mes que aún esperan revisión.
+  const pagadoPendiente = (pagos ?? [])
+    .filter((p) => p.concepto === "mensualidad" && p.periodo === periodo && p.estado === "pendiente")
+    .reduce((suma, p) => suma + Number(p.valor), 0);
+
   // Enlaces temporales (5 minutos) para ver cada comprobante.
   const conEnlace = await Promise.all(
     (pagos ?? []).map(async (p) => {
@@ -77,6 +82,11 @@ export default async function PaginaPagos({
           <h2 className="font-semibold text-zinc-900">Mensualidad de {periodo}</h2>
           <p className="mt-2 text-sm text-zinc-700">Valor: US$ {Number(d.mensualidad).toFixed(2)}</p>
           <p className="text-sm text-zinc-700">Pagado y confirmado: US$ {pagadoMes.toFixed(2)}</p>
+          {pagadoPendiente > 0 && (
+            <p className="text-sm text-zinc-700">
+              En revisión (aún no cuenta para el saldo): US$ {pagadoPendiente.toFixed(2)}
+            </p>
+          )}
           <p className="text-sm font-semibold text-zinc-900">Saldo pendiente: US$ {saldo.toFixed(2)}</p>
           <p className="text-sm text-zinc-700">Vence el: {vence}</p>
         </section>

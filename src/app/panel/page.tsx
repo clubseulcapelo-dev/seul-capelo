@@ -14,10 +14,19 @@ export default async function PaginaPanel({
 
   const { data: deportistas } = await supabase
     .from("deportistas")
-    .select("id, nombres, apellidos, fecha_nacimiento, cinturon, mensualidad, estado")
+    .select("id, nombres, apellidos, fecha_nacimiento, cinturon, mensualidad, estado, foto")
     .order("nombres");
 
   const hoy = hoyEnEcuador();
+
+  // Foto de cada deportista con enlace temporal (5 minutos).
+  const fotos: Record<string, string> = {};
+  for (const d of deportistas ?? []) {
+    if (d.foto) {
+      const { data: firmada } = await supabase.storage.from("fotos").createSignedUrl(d.foto, 300);
+      if (firmada?.signedUrl) fotos[d.id] = firmada.signedUrl;
+    }
+  }
 
   return (
     <div className="min-h-screen bg-zinc-50 px-6 py-8">
@@ -48,7 +57,14 @@ export default async function PaginaPanel({
             return (
               <li key={d.id} className="rounded-2xl bg-white p-5 shadow-sm">
                 <div className="flex items-start justify-between gap-4">
-                  <div>
+                  <div className="flex items-center gap-4">
+                    {fotos[d.id] ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={fotos[d.id]} alt={`Foto de ${d.nombres}`} className="h-16 w-16 shrink-0 rounded-full object-cover" />
+                    ) : (
+                      <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-zinc-200 text-xs text-zinc-500">Sin foto</div>
+                    )}
+                    <div>
                     <p className="text-lg font-semibold text-zinc-900">
                       {d.nombres} {d.apellidos}
                     </p>
@@ -61,6 +77,7 @@ export default async function PaginaPanel({
                         : "Fuera de los grupos por edad: consulta con el administrador"}
                     </p>
                     <p className="text-sm text-zinc-600">Mensualidad: US$ {Number(d.mensualidad).toFixed(2)}</p>
+                  </div>
                   </div>
                   <div className="flex shrink-0 flex-col items-end gap-2">
                     <Link href={`/panel/${d.id}`} className="text-sm font-medium text-[#084E96] underline">

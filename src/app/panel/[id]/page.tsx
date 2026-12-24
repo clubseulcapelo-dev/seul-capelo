@@ -49,6 +49,13 @@ export default async function PaginaEditarFicha({
 
   const accion = actualizarFicha.bind(null, id);
 
+  // Foto actual con enlace temporal (5 minutos).
+  let fotoUrl: string | null = null;
+  if (d.foto) {
+    const { data: firmada } = await supabase.storage.from("fotos").createSignedUrl(d.foto, 300);
+    fotoUrl = firmada?.signedUrl ?? null;
+  }
+
   return (
     <div className="min-h-screen bg-zinc-50 px-6 py-8">
       <main className="mx-auto w-full max-w-2xl rounded-2xl bg-white p-6 shadow-sm">
@@ -59,7 +66,7 @@ export default async function PaginaEditarFicha({
           {d.nombres} {d.apellidos}
         </h1>
         <p className="mt-1 mb-6 text-sm text-zinc-600">Puedes corregir los datos. El consentimiento ya quedó registrado.</p>
-        <FormularioFicha accion={accion} valores={valores} editar error={error} />
+        <FormularioFicha accion={accion} valores={valores} editar error={error} fotoUrl={fotoUrl} />
       </main>
     </div>
   );

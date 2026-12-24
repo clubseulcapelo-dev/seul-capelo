@@ -25,6 +25,32 @@ function numeroOpcional(formData: FormData, campo: string): number | null {
   return Number.isFinite(n) ? n : NaN;
 }
 
+const TIPOS_FOTO = ["image/jpeg", "image/png", "image/webp"];
+const MAX_FOTO_BYTES = 5 * 1024 * 1024;
+
+// Foto opcional del deportista. Devuelve el archivo, null si no hay, o un mensaje de error.
+function fotoDeFormulario(formData: FormData): File | null | string {
+  const f = formData.get("foto");
+  if (!(f instanceof File) || f.size === 0) return null;
+  if (!TIPOS_FOTO.includes(f.type)) return "La foto debe ser JPG, PNG o WebP.";
+  if (f.size > MAX_FOTO_BYTES) return "La foto supera 5 MB.";
+  return f;
+}
+
+async function subirFoto(
+  supabase: Awaited<ReturnType<typeof crearClienteServidor>>,
+  deportistaId: string,
+  archivo: File
+): Promise<string> {
+  const ruta = `${deportistaId}/${Date.now()}-${archivo.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-60)}`;
+  const { error } = await supabase.storage.from("fotos").upload(ruta, archivo, {
+    contentType: archivo.type,
+    upsert: false,
+  });
+  if (error) throw new Error(error.message);
+  return ruta;
+}
+
 // Lee y valida la ficha. Devuelve un mensaje de error si algo falta o no es válido.
 function leerFicha(formData: FormData) {
   const nombres = texto(formData, "nombres");
@@ -60,7 +86,11 @@ function leerFicha(formData: FormData) {
   const estatura = numeroOpcional(formData, "estatura");
   if (Number.isNaN(peso) || Number.isNaN(estatura)) return "Peso o estatura no válidos.";
 
+  const foto = fotoDeFormulario(formData);
+  if (typeof foto === "string") return foto;
+
   return {
+    foto,
     deportista: {
       nombres,
       apellidos,
@@ -114,6 +144,16 @@ export async function guardarFicha(formData: FormData) {
     redirect(`/panel/nuevo?error=${encodeURIComponent(mensaje)}`);
   };
 
+  if (f.foto) {
+    try {
+      const ruta = await subirFoto(supabase, id, f.foto);
+      const u = await supabase.from("deportistas").update({ foto: ruta }).eq("id", id);
+      if (u.error) await deshacer("No se pudo guardar la foto: " + u.error.message);
+    } catch (e) {
+      await deshacer("No se pudo subir la foto: " + (e as Error).message);
+    }
+  }
+
   const r = await supabase
     .from("representantes")
     .insert({ ...f.representante, club_id: perfil.club_id, deportista_id: id });
@@ -157,8 +197,25 @@ export async function actualizarFicha(id: string, formData: FormData) {
   const f = leerFicha(formData);
   if (typeof f === "string") redirect(`/panel/${id}?error=${encodeURIComponent(f)}`);
 
+  // Foto nueva: se sube, se guarda en la ficha y la anterior se borra.
+  let rutaFoto: string | null = null;
+  let fotoAnterior: string | null = null;
+  if (f.foto) {
+    try {
+      rutaFoto = await subirFoto(supabase, id, f.foto);
+    } catch (e) {
+      redirect(`/panel/${id}?error=${encodeURIComponent("No se pudo subir la foto: " + (e as Error).message)}`);
+    }
+    const { data: actual } = await supabase.from("deportistas").select("foto").eq("id", id).maybeSingle();
+    fotoAnterior = actual?.foto ?? null;
+  }
+
   // El consentimiento no se cambia aquí: ya quedó registrado con su versión.
-  const { error } = await supabase.from("deportistas").update(f.deportista).eq("id", id);
+  const { error } = await supabase
+    .from("deportistas")
+    .update({ ...f.deportista, ...(rutaFoto ? { foto: rutaFoto } : {}) })
+    .eq("id", id);
+  if (rutaFoto && fotoAnterior) await supabase.storage.from("fotos").remove([fotoAnterior]);
   if (error) redirect(`/panel/${id}?error=${encodeURIComponent("No se pudo actualizar: " + error.message)}`);
 
   const rep = await supabase
