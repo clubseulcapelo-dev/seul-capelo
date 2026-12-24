@@ -8,8 +8,12 @@
 - [x] Registrar pago con comprobante: queda "pendiente". Pagos parciales permitidos.
 - [x] Ver comprobante con enlace temporal (5 minutos).
 
+- [x] Foto del deportista en la ficha (nueva y al editar) y en Mis deportistas (`0007_fotos_deportistas.sql`).
+- [x] Pago en revisión se muestra aparte del saldo.
+- [x] Corregido: al editar la ficha ya no se vuelve a pedir la aceptación del consentimiento.
+
 ### Pendiente
-- [ ] Prueba de punta a punta con un padre real (registrar pago, pago parcial, ver comprobante).
+- [x] Prueba con un padre real: registrar pago, pago parcial, ver comprobante (24/12/2026).
 - [ ] Confirmación del administrador: se hace en la Fase 4 (panel del administrador).
 - [ ] Carga manual de la promoción "Pack Arranque Seul" (Fase 4).
 
