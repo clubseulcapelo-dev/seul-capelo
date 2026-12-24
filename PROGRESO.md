@@ -1,5 +1,18 @@
 # Progreso: Club Seul Capelo
 
+## Fase 3: Pagos y comprobantes (en curso)
+
+### Hecho
+- [x] Almacenamiento privado `comprobantes` (foto o PDF, máximo 8 MB), con reglas: solo lo ve quien puede ver al deportista (`0006_comprobantes.sql`).
+- [x] Pantalla de pagos por deportista: saldo de la mensualidad del mes, vencimiento y historial.
+- [x] Registrar pago con comprobante: queda "pendiente". Pagos parciales permitidos.
+- [x] Ver comprobante con enlace temporal (5 minutos).
+
+### Pendiente
+- [ ] Prueba de punta a punta con un padre real (registrar pago, pago parcial, ver comprobante).
+- [ ] Confirmación del administrador: se hace en la Fase 4 (panel del administrador).
+- [ ] Carga manual de la promoción "Pack Arranque Seul" (Fase 4).
+
 ## Fase 2: Acceso y ficha (cerrada el 24/12/2026)
 
 ### Hecho
