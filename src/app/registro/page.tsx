@@ -1,6 +1,7 @@
 export const instant = false;
 import Link from "next/link";
 import { registrar } from "@/app/acceso/acciones";
+import { CampoClave } from "@/components/campo-clave";
 
 export default async function PaginaRegistro({
   searchParams,
@@ -30,10 +31,7 @@ export default async function PaginaRegistro({
             Correo
             <input name="correo" type="email" required autoComplete="email" className="rounded-md border border-zinc-300 px-3 py-2 font-normal" />
           </label>
-          <label className="flex flex-col gap-1 text-sm font-medium text-zinc-800">
-            Clave (mínimo 8 caracteres)
-            <input name="clave" type="password" required minLength={8} autoComplete="new-password" className="rounded-md border border-zinc-300 px-3 py-2 font-normal" />
-          </label>
+          <CampoClave nombre="clave" etiqueta="Clave (mínimo 8 caracteres)" autoComplete="new-password" minLength={8} />
           <button type="submit" className="mt-2 rounded-md bg-[#E20612] px-4 py-2 font-semibold text-white hover:opacity-90">
             Crear cuenta
           </button>
