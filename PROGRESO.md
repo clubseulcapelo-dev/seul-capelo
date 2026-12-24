@@ -1,6 +1,21 @@
 # Progreso: Club Seul Capelo
 
-## Fase 3: Pagos y comprobantes (en curso)
+## Fase 4: Panel del administrador y avisos (en curso)
+
+### Hecho
+- [x] Permiso para que el administrador registre pagos confirmados (`0008_admin_pagos.sql`).
+- [x] Panel `/admin`: deportistas agrupados en atrasados, por vencer, al día y sin cobro (lesionado o retirado).
+- [x] Revisar pagos: confirmar o rechazar (rechazo con nota obligatoria), con enlace al comprobante.
+- [x] Total confirmado por mes y total del año.
+- [x] Ficha de cobro por deportista: mensualidad, día de pago y estado (activo, lesionado, retirado).
+- [x] Registro manual de pagos confirmados (para el Pack Arranque Seul, efectivo, etc.).
+- [x] Avisos dentro de la app desde 5 días antes del vencimiento hasta ponerse al día.
+
+### Pendiente
+- [ ] Dar el rol de administrador a la cuenta del club (clubseulcapelo@gmail.com) después de que se registre.
+- [ ] Prueba de punta a punta del administrador con un pago real.
+
+## Fase 3: Pagos y comprobantes (cerrada el 24/12/2026)
 
 ### Hecho
 - [x] Almacenamiento privado `comprobantes` (foto o PDF, máximo 8 MB), con reglas: solo lo ve quien puede ver al deportista (`0006_comprobantes.sql`).

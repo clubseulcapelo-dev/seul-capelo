@@ -3,6 +3,7 @@ import Link from "next/link";
 import { sesionActual } from "@/lib/sesion";
 import { cerrarSesion } from "@/app/panel/acciones";
 import { edadEn, grupoPorEdad, hoyEnEcuador } from "@/lib/grupos";
+import { estadoCobro } from "@/lib/pagos";
 
 export default async function PaginaPanel({
   searchParams,
@@ -14,10 +15,35 @@ export default async function PaginaPanel({
 
   const { data: deportistas } = await supabase
     .from("deportistas")
-    .select("id, nombres, apellidos, fecha_nacimiento, cinturon, mensualidad, estado, foto")
+    .select("id, nombres, apellidos, fecha_nacimiento, cinturon, mensualidad, dia_pago, estado, foto")
     .order("nombres");
 
   const hoy = hoyEnEcuador();
+
+  // Avisos: desde 5 días antes del vencimiento hasta ponerse al día (solo pagos confirmados).
+  const periodo = hoy.slice(0, 7);
+  const { data: confirmados } = await supabase
+    .from("pagos")
+    .select("deportista_id, valor")
+    .eq("concepto", "mensualidad")
+    .eq("periodo", periodo)
+    .eq("estado", "confirmado");
+  const pagadoPor = new Map<string, number>();
+  for (const p of confirmados ?? []) {
+    pagadoPor.set(p.deportista_id, (pagadoPor.get(p.deportista_id) ?? 0) + Number(p.valor));
+  }
+  const avisos = (deportistas ?? [])
+    .map((d) => ({
+      d,
+      c: estadoCobro({
+        hoy,
+        diaPago: d.dia_pago ?? 1,
+        mensualidad: Number(d.mensualidad),
+        pagadoConfirmado: pagadoPor.get(d.id) ?? 0,
+        estadoDeportista: d.estado,
+      }),
+    }))
+    .filter((x) => x.c.avisar);
 
   // Foto de cada deportista con enlace temporal (5 minutos).
   const fotos: Record<string, string> = {};
@@ -33,16 +59,35 @@ export default async function PaginaPanel({
       <main className="mx-auto flex w-full max-w-2xl flex-col gap-6">
         <header className="flex items-center justify-between">
           <h1 className="text-2xl font-semibold text-[#084E96]">Mis deportistas</h1>
+          <div className="flex items-center gap-4">
+            {perfil.rol === "admin" && (
+              <Link href="/admin" className="text-sm font-medium text-[#E20612] underline">Administrador</Link>
+            )}
           <form action={cerrarSesion}>
             <button type="submit" className="text-sm text-zinc-600 underline">
               Salir
             </button>
           </form>
+          </div>
         </header>
 
         {ok && (
           <p className="rounded-md bg-[#FFD109]/20 p-3 text-sm text-zinc-800">{ok}</p>
         )}
+
+        {avisos.map(({ d, c }) => (
+          <div
+            key={`aviso-${d.id}`}
+            className={`rounded-md p-3 text-sm ${c.dias < 0 ? "bg-red-50 text-[#E20612]" : "bg-[#FFD109]/20 text-zinc-800"}`}
+          >
+            <strong>{d.nombres}:</strong>{" "}
+            {c.dias < 0
+              ? `pago atrasado. Venció el ${c.vence}. Saldo pendiente US$ ${c.saldo.toFixed(2)}.`
+              : c.dias === 0
+              ? `hoy vence el pago. Saldo pendiente US$ ${c.saldo.toFixed(2)}.`
+              : `el pago vence el ${c.vence} (en ${c.dias} días). Saldo pendiente US$ ${c.saldo.toFixed(2)}.`}
+          </div>
+        ))}
 
         {(deportistas ?? []).length === 0 && (
           <div className="rounded-2xl bg-white p-6 text-center shadow-sm">
