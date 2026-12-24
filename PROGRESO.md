@@ -13,7 +13,8 @@
 
 ### Pendiente
 - [x] Configurado en Supabase: Site URL `http://localhost:3000` y redirect `http://localhost:3000/**` (23/12/2026, lo hizo el dueño).
-- [ ] Prueba de punta a punta con cuentas reales de prueba: registro, confirmar correo, dos hijos, segundo padre no ve nada.
+- [x] Prueba de punta a punta (24/12/2026): padre registra, confirma correo, agrega dos hijos; un segundo padre entra y no ve ningún hijo ajeno.
+- [x] Corregido: el padre que crea una ficha ahora puede verla de inmediato (`0005_ver_ficha_recien_creada.sql`).
 - [ ] Revisar textos legales de consentimiento con el dueño (`src/lib/textos.ts`).
 - [ ] Dueño: enviar el enlace del grupo de WhatsApp para `CLUB_ENLACE_GRUPO`.
 
