@@ -1,0 +1,185 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { sesionActual } from "@/lib/sesion";
+import { crearClienteServidor } from "@/lib/supabase/servidor";
+import { hoyEnEcuador } from "@/lib/grupos";
+import { VERSION_CONSENTIMIENTO } from "@/lib/textos";
+
+const CINTURONES = ["blanco", "amarillo", "naranja", "verde", "azul", "rojo", "negro"];
+
+function texto(formData: FormData, campo: string): string {
+  return String(formData.get(campo) ?? "").trim();
+}
+
+// Texto opcional: si viene vacío se guarda como null.
+function textoOpcional(formData: FormData, campo: string): string | null {
+  const v = texto(formData, campo);
+  return v === "" ? null : v;
+}
+
+function numeroOpcional(formData: FormData, campo: string): number | null {
+  const v = texto(formData, campo);
+  if (v === "") return null;
+  const n = Number(v.replace(",", "."));
+  return Number.isFinite(n) ? n : NaN;
+}
+
+// Lee y valida la ficha. Devuelve un mensaje de error si algo falta o no es válido.
+function leerFicha(formData: FormData) {
+  const nombres = texto(formData, "nombres");
+  const apellidos = texto(formData, "apellidos");
+  const fechaNacimiento = texto(formData, "fecha_nacimiento");
+  const sexo = texto(formData, "sexo");
+  const fechaIngreso = textoOpcional(formData, "fecha_ingreso") ?? hoyEnEcuador();
+
+  if (!nombres || !apellidos) return "Escribe nombres y apellidos del deportista.";
+  if (!fechaNacimiento) return "Escribe la fecha de nacimiento.";
+  if (sexo !== "M" && sexo !== "F") return "Elige el sexo del deportista.";
+  if (formData.get("consentimiento_datos") !== "on")
+    return "Debes aceptar el uso de datos para inscribir al deportista.";
+
+  // Si nunca ha entrenado: cinturón blanco y sin fecha de ascenso.
+  const entrenoAntes = formData.get("ha_entrenado") === "on";
+  let cinturon = "blanco";
+  let fechaAscenso: string | null = null;
+  if (entrenoAntes) {
+    cinturon = texto(formData, "cinturon");
+    if (!CINTURONES.includes(cinturon)) return "Elige un cinturón válido.";
+    fechaAscenso = textoOpcional(formData, "fecha_ultimo_ascenso");
+  }
+
+  const diaPagoTexto = texto(formData, "dia_pago");
+  const diaPago = diaPagoTexto === "" ? Number(fechaIngreso.split("-")[2]) : Number(diaPagoTexto);
+  if (!Number.isInteger(diaPago) || diaPago < 1 || diaPago > 31) return "El día de pago debe ser de 1 a 31.";
+
+  const mensualidad = numeroOpcional(formData, "mensualidad") ?? 50;
+  if (Number.isNaN(mensualidad) || mensualidad < 0) return "La mensualidad no es válida.";
+
+  const peso = numeroOpcional(formData, "peso");
+  const estatura = numeroOpcional(formData, "estatura");
+  if (Number.isNaN(peso) || Number.isNaN(estatura)) return "Peso o estatura no válidos.";
+
+  return {
+    deportista: {
+      nombres,
+      apellidos,
+      cedula: textoOpcional(formData, "cedula"),
+      fecha_nacimiento: fechaNacimiento,
+      sexo,
+      fecha_ingreso: fechaIngreso,
+      cinturon,
+      fecha_ultimo_ascenso: fechaAscenso,
+      club_anterior: textoOpcional(formData, "club_anterior"),
+      dia_pago: diaPago,
+      mensualidad,
+    },
+    representante: {
+      nombre_padre: textoOpcional(formData, "nombre_padre"),
+      celular_padre: textoOpcional(formData, "celular_padre"),
+      nombre_madre: textoOpcional(formData, "nombre_madre"),
+      celular_madre: textoOpcional(formData, "celular_madre"),
+      correo: textoOpcional(formData, "correo"),
+      representante_legal: textoOpcional(formData, "representante_legal"),
+      contacto_emergencia: textoOpcional(formData, "contacto_emergencia"),
+    },
+    salud: {
+      condiciones_medicas: textoOpcional(formData, "condiciones_medicas"),
+      alergias: textoOpcional(formData, "alergias"),
+      lesiones: textoOpcional(formData, "lesiones"),
+    },
+    medidas: peso !== null || estatura !== null ? { peso, estatura, fecha: fechaIngreso } : null,
+    fotos: formData.get("consentimiento_fotos") === "on",
+  };
+}
+
+export async function guardarFicha(formData: FormData) {
+  const { supabase, user, perfil } = await sesionActual();
+  const f = leerFicha(formData);
+  if (typeof f === "string") redirect(`/panel/nuevo?error=${encodeURIComponent(f)}`);
+
+  const { data: dep, error } = await supabase
+    .from("deportistas")
+    .insert({ ...f.deportista, club_id: perfil.club_id, creado_por: user.id })
+    .select("id")
+    .single();
+  if (error || !dep) {
+    redirect(`/panel/nuevo?error=${encodeURIComponent("No se pudo guardar la ficha: " + (error?.message ?? "sin respuesta"))}`);
+  }
+  const id = dep.id;
+
+  // Si algo falla después, se borra el deportista para no dejar una ficha a medias.
+  const deshacer = async (mensaje: string): Promise<never> => {
+    await supabase.from("deportistas").delete().eq("id", id);
+    redirect(`/panel/nuevo?error=${encodeURIComponent(mensaje)}`);
+  };
+
+  const r = await supabase
+    .from("representantes")
+    .insert({ ...f.representante, club_id: perfil.club_id, deportista_id: id });
+  if (r.error) await deshacer("No se pudo guardar el representante: " + r.error.message);
+
+  const s = await supabase.from("salud").insert({ ...f.salud, club_id: perfil.club_id, deportista_id: id });
+  if (s.error) await deshacer("No se pudo guardar la ficha de salud: " + s.error.message);
+
+  const c = await supabase.from("consentimientos").insert([
+    {
+      club_id: perfil.club_id,
+      deportista_id: id,
+      tipo: "datos",
+      version_texto: VERSION_CONSENTIMIENTO,
+      aceptado: true,
+      aceptado_por: user.id,
+    },
+    {
+      club_id: perfil.club_id,
+      deportista_id: id,
+      tipo: "fotos_videos",
+      version_texto: VERSION_CONSENTIMIENTO,
+      aceptado: f.fotos,
+      aceptado_por: user.id,
+    },
+  ]);
+  if (c.error) await deshacer("No se pudo guardar el consentimiento: " + c.error.message);
+
+  if (f.medidas) {
+    const m = await supabase
+      .from("deportista_medidas")
+      .insert({ ...f.medidas, club_id: perfil.club_id, deportista_id: id });
+    if (m.error) await deshacer("No se pudo guardar peso y estatura: " + m.error.message);
+  }
+
+  redirect(`/panel/enviado?id=${id}`);
+}
+
+export async function actualizarFicha(id: string, formData: FormData) {
+  const { supabase, perfil } = await sesionActual();
+  const f = leerFicha(formData);
+  if (typeof f === "string") redirect(`/panel/${id}?error=${encodeURIComponent(f)}`);
+
+  // El consentimiento no se cambia aquí: ya quedó registrado con su versión.
+  const { error } = await supabase.from("deportistas").update(f.deportista).eq("id", id);
+  if (error) redirect(`/panel/${id}?error=${encodeURIComponent("No se pudo actualizar: " + error.message)}`);
+
+  const rep = await supabase
+    .from("representantes")
+    .upsert({ ...f.representante, club_id: perfil.club_id, deportista_id: id }, { onConflict: "deportista_id" });
+  if (rep.error) redirect(`/panel/${id}?error=${encodeURIComponent("No se pudo guardar el representante: " + rep.error.message)}`);
+
+  const sal = await supabase
+    .from("salud")
+    .upsert({ ...f.salud, club_id: perfil.club_id, deportista_id: id }, { onConflict: "deportista_id" });
+  if (sal.error) redirect(`/panel/${id}?error=${encodeURIComponent("No se pudo guardar la salud: " + sal.error.message)}`);
+
+  if (f.medidas) {
+    await supabase.from("deportista_medidas").insert({ ...f.medidas, club_id: perfil.club_id, deportista_id: id });
+  }
+
+  redirect(`/panel?ok=${encodeURIComponent("Ficha actualizada")}`);
+}
+
+export async function cerrarSesion() {
+  const supabase = await crearClienteServidor();
+  await supabase.auth.signOut();
+  redirect("/ingresar");
+}

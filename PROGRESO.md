@@ -1,5 +1,22 @@
 # Progreso: Club Seul Capelo
 
+## Fase 2: Acceso y ficha (en curso)
+
+### Hecho
+- [x] Perfil de padre creado automáticamente al registrarse (`0004_perfil_al_registrarse.sql`).
+- [x] Pantallas: registro, ingreso, salida, panel "Mis deportistas", ficha nueva, edición y confirmación.
+- [x] Varios hijos por padre (cada ficha queda ligada a quien la creó).
+- [x] Grupo por edad y horarios calculados con hora de Ecuador (`src/lib/grupos.ts`).
+- [x] Consentimiento de datos obligatorio y de fotos opcional, con versión del texto (`src/lib/textos.ts`).
+- [x] Enlace del grupo: solo aparece después de enviar la ficha (variable `CLUB_ENLACE_GRUPO`).
+- [x] Compila sin errores y las páginas responden. Sin sesión, el panel no muestra datos.
+
+### Pendiente
+- [ ] Configurar en Supabase: Authentication → URL Configuration → Site URL `http://localhost:3000` y redirect `http://localhost:3000/**` (para que el correo de confirmación funcione en pruebas).
+- [ ] Prueba de punta a punta con cuentas reales de prueba: registro, confirmar correo, dos hijos, segundo padre no ve nada.
+- [ ] Revisar textos legales de consentimiento con el dueño (`src/lib/textos.ts`).
+- [ ] Dueño: enviar el enlace del grupo de WhatsApp para `CLUB_ENLACE_GRUPO`.
+
 ## Fase 1: Proyecto, base de datos y seguridad
 
 ### Hecho
