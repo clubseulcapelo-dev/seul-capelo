@@ -16,7 +16,7 @@
 - [x] Prueba de punta a punta (24/12/2026): padre registra, confirma correo, agrega dos hijos; un segundo padre entra y no ve ningún hijo ajeno.
 - [x] Corregido: el padre que crea una ficha ahora puede verla de inmediato (`0005_ver_ficha_recien_creada.sql`).
 - [ ] Revisar textos legales de consentimiento con el dueño (`src/lib/textos.ts`).
-- [ ] Dueño: enviar el enlace del grupo de WhatsApp para `CLUB_ENLACE_GRUPO`.
+- [x] Enlace del grupo de WhatsApp configurado en `CLUB_ENLACE_GRUPO` (archivo `.env.local`, no se sube a GitHub). Para producción hay que cargarlo también en Vercel.
 
 ## Fase 1: Proyecto, base de datos y seguridad
 
