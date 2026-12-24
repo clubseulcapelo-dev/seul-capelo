@@ -52,7 +52,7 @@ async function subirFoto(
 }
 
 // Lee y valida la ficha. Devuelve un mensaje de error si algo falta o no es válido.
-function leerFicha(formData: FormData) {
+function leerFicha(formData: FormData, exigirConsentimiento = true) {
   const nombres = texto(formData, "nombres");
   const apellidos = texto(formData, "apellidos");
   const fechaNacimiento = texto(formData, "fecha_nacimiento");
@@ -62,7 +62,7 @@ function leerFicha(formData: FormData) {
   if (!nombres || !apellidos) return "Escribe nombres y apellidos del deportista.";
   if (!fechaNacimiento) return "Escribe la fecha de nacimiento.";
   if (sexo !== "M" && sexo !== "F") return "Elige el sexo del deportista.";
-  if (formData.get("consentimiento_datos") !== "on")
+  if (exigirConsentimiento && formData.get("consentimiento_datos") !== "on")
     return "Debes aceptar el uso de datos para inscribir al deportista.";
 
   // Si nunca ha entrenado: cinturón blanco y sin fecha de ascenso.
@@ -194,7 +194,7 @@ export async function guardarFicha(formData: FormData) {
 
 export async function actualizarFicha(id: string, formData: FormData) {
   const { supabase, perfil } = await sesionActual();
-  const f = leerFicha(formData);
+  const f = leerFicha(formData, false);
   if (typeof f === "string") redirect(`/panel/${id}?error=${encodeURIComponent(f)}`);
 
   // Foto nueva: se sube, se guarda en la ficha y la anterior se borra.
