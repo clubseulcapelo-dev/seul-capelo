@@ -12,7 +12,7 @@
 - [x] Compila sin errores y las páginas responden. Sin sesión, el panel no muestra datos.
 
 ### Pendiente
-- [ ] Configurar en Supabase: Authentication → URL Configuration → Site URL `http://localhost:3000` y redirect `http://localhost:3000/**` (para que el correo de confirmación funcione en pruebas).
+- [x] Configurado en Supabase: Site URL `http://localhost:3000` y redirect `http://localhost:3000/**` (23/12/2026, lo hizo el dueño).
 - [ ] Prueba de punta a punta con cuentas reales de prueba: registro, confirmar correo, dos hijos, segundo padre no ve nada.
 - [ ] Revisar textos legales de consentimiento con el dueño (`src/lib/textos.ts`).
 - [ ] Dueño: enviar el enlace del grupo de WhatsApp para `CLUB_ENLACE_GRUPO`.
