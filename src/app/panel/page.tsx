@@ -62,9 +62,14 @@ export default async function PaginaPanel({
                     </p>
                     <p className="text-sm text-zinc-600">Mensualidad: US$ {Number(d.mensualidad).toFixed(2)}</p>
                   </div>
-                  <Link href={`/panel/${d.id}`} className="shrink-0 text-sm font-medium text-[#084E96] underline">
-                    Editar
-                  </Link>
+                  <div className="flex shrink-0 flex-col items-end gap-2">
+                    <Link href={`/panel/${d.id}`} className="text-sm font-medium text-[#084E96] underline">
+                      Editar
+                    </Link>
+                    <Link href={`/panel/${d.id}/pagos`} className="text-sm font-medium text-[#E20612] underline">
+                      Pagos
+                    </Link>
+                  </div>
                 </div>
               </li>
             );
