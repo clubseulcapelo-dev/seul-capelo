@@ -9,7 +9,9 @@ export function hoyEnEcuador(): string {
 }
 
 // Edad en años cumplidos a una fecha dada (formato AAAA-MM-DD).
-export function edadEn(fechaNacimiento: string, fecha: string): number {
+// Devuelve null si no hay fecha de nacimiento (por ejemplo, alumnos cargados sin fecha).
+export function edadEn(fechaNacimiento: string | null, fecha: string): number | null {
+  if (!fechaNacimiento) return null;
   const [ny, nm, nd] = fechaNacimiento.split("-").map(Number);
   const [y, m, d] = fecha.split("-").map(Number);
   let edad = y - ny;

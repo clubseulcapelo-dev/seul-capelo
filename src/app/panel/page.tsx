@@ -116,7 +116,7 @@ export default async function PaginaPanel({
         <ul className="flex flex-col gap-4">
           {(deportistas ?? []).map((d) => {
             const edad = edadEn(d.fecha_nacimiento, hoy);
-            const grupo = grupoPorEdad(edad);
+            const grupo = edad === null ? null : grupoPorEdad(edad);
             return (
               <li key={d.id} className="rounded-2xl bg-white p-5 shadow-sm">
                 <div className="flex items-start justify-between gap-4">
@@ -132,10 +132,12 @@ export default async function PaginaPanel({
                       {d.nombres} {d.apellidos}
                     </p>
                     <p className="text-sm text-zinc-600">
-                      {edad} años · Cinturón {d.cinturon}
+                      {edad === null ? "Fecha de nacimiento pendiente" : `${edad} años`} · Cinturón {d.cinturon}
                     </p>
                     <p className="text-sm text-zinc-600">
-                      {grupo
+                      {edad === null
+                        ? "Falta la fecha de nacimiento: los padres deben completarla en la ficha"
+                        : grupo
                         ? `${grupo.nombre}: ${grupo.dias}, ${grupo.horario}`
                         : "Fuera de los grupos por edad: consulta con el administrador"}
                     </p>
