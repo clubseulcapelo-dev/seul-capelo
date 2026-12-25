@@ -1,5 +1,19 @@
 # Progreso: Club Seul Capelo
 
+## Fase 5: Importación y publicación (en curso)
+
+### Parte 1: importación de alumnos (25/12/2026)
+- [x] Importados 13 alumnos activos, lesionados o retirados desde el Excel de asistencia 2026 (los datos personales están en la base de datos del club, no en este archivo).
+- [x] Histórico de noviembre y diciembre 2026 como pagos confirmados, con nota "histórico". Algunos pagos quedan sin registrar y se confirmarán con los padres.
+- [x] Un alumno queda sin fecha de nacimiento: la completan los padres al registrarse.
+- Supuestos a revisar: cinturón "blanco" para todos (el Excel no lo trae); cédula vacía (el Excel no la trae).
+- Un descuento del arriendo del local no se registra como pago.
+- Fechas de pago de noviembre y diciembre aproximadas (fin de mes).
+- [x] Día de pago por defecto: día 5 (cobro del 1 al 5 de cada mes), para fichas nuevas y alumnos importados.
+
+### Parte 2: vinculación de padres (pendiente)
+- Método A: el padre ingresa nombre, fecha de nacimiento y cédula del hijo; si coincide con una ficha precargada, el administrador aprueba la vinculación.
+
 ## Fase 4: Panel del administrador y avisos (cerrada el 25/12/2026)
 
 ### Hecho
