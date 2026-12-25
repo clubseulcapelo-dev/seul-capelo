@@ -1,6 +1,7 @@
 export const instant = false;
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { connection } from "next/server";
 import { sesionActual } from "@/lib/sesion";
 import { hoyEnEcuador } from "@/lib/grupos";
 import { CONCEPTOS, estadoCobro, nombreConcepto } from "@/lib/pagos";
@@ -17,6 +18,7 @@ export default async function PaginaAdminDeportista({
   searchParams: Promise<{ ok?: string; error?: string }>;
 }) {
   const { id } = await params;
+  await connection();
   const { ok, error } = await searchParams;
   const { supabase, perfil } = await sesionActual();
   if (perfil.rol !== "admin") redirect("/panel");

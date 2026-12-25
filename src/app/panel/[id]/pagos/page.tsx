@@ -1,6 +1,7 @@
 export const instant = false;
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { sesionActual } from "@/lib/sesion";
 import { hoyEnEcuador, diaDeVencimiento } from "@/lib/grupos";
 import { CONCEPTOS, nombreConcepto, periodoActual, saldoMensualidad } from "@/lib/pagos";
@@ -22,6 +23,7 @@ export default async function PaginaPagos({
   searchParams: Promise<{ error?: string; ok?: string }>;
 }) {
   const { id } = await params;
+  await connection();
   const { error, ok } = await searchParams;
   const { supabase } = await sesionActual();
 

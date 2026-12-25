@@ -1,6 +1,7 @@
 export const instant = false;
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { sesionActual } from "@/lib/sesion";
 import { hoyEnEcuador } from "@/lib/grupos";
 import { estadoCobro, nombreConcepto } from "@/lib/pagos";
@@ -14,6 +15,7 @@ export default async function PaginaAdmin({
 }: {
   searchParams: Promise<{ ok?: string; error?: string }>;
 }) {
+  await connection();
   const { ok, error } = await searchParams;
   const { supabase, perfil } = await sesionActual();
   if (perfil.rol !== "admin") redirect("/panel");

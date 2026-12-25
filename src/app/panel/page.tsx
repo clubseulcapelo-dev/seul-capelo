@@ -1,5 +1,6 @@
 export const instant = false;
 import Link from "next/link";
+import { connection } from "next/server";
 import { sesionActual } from "@/lib/sesion";
 import { cerrarSesion } from "@/app/panel/acciones";
 import { edadEn, grupoPorEdad, hoyEnEcuador } from "@/lib/grupos";
@@ -10,6 +11,7 @@ export default async function PaginaPanel({
 }: {
   searchParams: Promise<{ ok?: string }>;
 }) {
+  await connection(); // la página depende de la fecha de hoy: se muestra al momento de cada visita
   const { ok } = await searchParams;
   const { supabase, perfil } = await sesionActual();
 
