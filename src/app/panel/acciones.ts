@@ -76,7 +76,8 @@ function leerFicha(formData: FormData, exigirConsentimiento = true) {
   }
 
   const diaPagoTexto = texto(formData, "dia_pago");
-  const diaPago = diaPagoTexto === "" ? Number(fechaIngreso.split("-")[2]) : Number(diaPagoTexto);
+  // Por defecto, el club cobra del 1 al 5 de cada mes: el vencimiento es el día 5.
+  const diaPago = diaPagoTexto === "" ? 5 : Number(diaPagoTexto);
   if (!Number.isInteger(diaPago) || diaPago < 1 || diaPago > 31) return "El día de pago debe ser de 1 a 31.";
 
   const mensualidad = numeroOpcional(formData, "mensualidad") ?? 50;
