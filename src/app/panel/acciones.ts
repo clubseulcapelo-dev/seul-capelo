@@ -129,6 +129,37 @@ export async function guardarFicha(formData: FormData) {
   const f = leerFicha(formData);
   if (typeof f === "string") redirect(`/panel/nuevo?error=${encodeURIComponent(f)}`);
 
+  // Si el alumno ya fue cargado por el club, no se crea otra ficha:
+  // se envía una solicitud y el administrador confirma la vinculación.
+  const { data: precargadoId } = await supabase.rpc("buscar_precargado", {
+    p_nombres: f.deportista.nombres,
+    p_apellidos: f.deportista.apellidos,
+    p_fecha: f.deportista.fecha_nacimiento ?? null,
+    p_cedula: f.deportista.cedula ?? null,
+  });
+  if (precargadoId) {
+    const { error: solicitudError } = await supabase.from("solicitudes_vinculo").insert({
+      club_id: perfil.club_id,
+      deportista_id: precargadoId,
+      solicitante_id: user.id,
+      datos: {
+        deportista: f.deportista,
+        representante: f.representante,
+        salud: f.salud,
+        consentimientos: [
+          { tipo: "datos", version_texto: VERSION_CONSENTIMIENTO, aceptado: true },
+          { tipo: "fotos_videos", version_texto: VERSION_CONSENTIMIENTO, aceptado: f.fotos },
+        ],
+      },
+    });
+    if (solicitudError)
+      redirect(`/panel/nuevo?error=${encodeURIComponent("No se pudo enviar la solicitud: " + solicitudError.message)}`);
+    const aviso = f.foto
+      ? "Enviamos tu solicitud. El administrador confirmará la vinculación con tu hijo. La foto la puedes subir cuando esté aprobada."
+      : "Enviamos tu solicitud. El administrador confirmará la vinculación con tu hijo.";
+    redirect(`/panel?ok=${encodeURIComponent(aviso)}`);
+  }
+
   const { data: dep, error } = await supabase
     .from("deportistas")
     .insert({ ...f.deportista, club_id: perfil.club_id, creado_por: user.id })

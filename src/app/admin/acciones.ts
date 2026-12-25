@@ -39,6 +39,28 @@ export async function decidirPago(formData: FormData) {
   volverA(volver, "ok", decision === "confirmado" ? "Pago confirmado." : "Pago rechazado.");
 }
 
+export async function aprobarVinculo(formData: FormData) {
+  const { supabase } = await soloAdmin();
+  const solicitudId = String(formData.get("solicitud_id") ?? "");
+  const { error } = await supabase.rpc("aprobar_vinculo", { p_solicitud: solicitudId });
+  if (error) volverA("/admin", "error", "No se pudo aprobar: " + error.message);
+  volverA("/admin", "ok", "Vinculación aprobada. La ficha ya está a nombre del padre.");
+}
+
+export async function rechazarVinculo(formData: FormData) {
+  const { supabase, user } = await soloAdmin();
+  const solicitudId = String(formData.get("solicitud_id") ?? "");
+  const nota = String(formData.get("nota") ?? "").trim().slice(0, 300);
+  if (nota === "") volverA("/admin", "error", "Para rechazar una solicitud escribe el motivo en la nota.");
+
+  const { error } = await supabase
+    .from("solicitudes_vinculo")
+    .update({ estado: "rechazada", nota, revisado_por: user.id, revisado_en: new Date().toISOString() })
+    .eq("id", solicitudId);
+  if (error) volverA("/admin", "error", "No se pudo rechazar: " + error.message);
+  volverA("/admin", "ok", "Solicitud rechazada.");
+}
+
 export async function actualizarCobro(deportistaId: string, formData: FormData) {
   const { supabase } = await soloAdmin();
   const ruta = `/admin/${deportistaId}`;

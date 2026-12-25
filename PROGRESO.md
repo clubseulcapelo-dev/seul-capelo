@@ -11,8 +11,12 @@
 - Fechas de pago de noviembre y diciembre aproximadas (fin de mes).
 - [x] Día de pago por defecto: día 5 (cobro del 1 al 5 de cada mes), para fichas nuevas y alumnos importados.
 
-### Parte 2: vinculación de padres (pendiente)
-- Método A: el padre ingresa nombre, fecha de nacimiento y cédula del hijo; si coincide con una ficha precargada, el administrador aprueba la vinculación.
+### Parte 2: vinculación de padres (construida, pendiente de prueba con padres reales)
+- [x] Tabla de solicitudes con reglas de seguridad (`0009_vinculacion.sql`).
+- [x] Al crear una ficha, si coincide con un alumno ya cargado por el club (por cédula, o por nombre y fecha de nacimiento), se envía una solicitud en lugar de crear otra ficha. El padre no ve datos del alumno precargado.
+- [x] Panel del administrador: solicitudes pendientes, con los datos del padre frente a la ficha del club. Aprobar o rechazar (rechazo con motivo).
+- [x] Al aprobar, la ficha queda a nombre del padre, con su representante, salud, consentimientos y vínculo. Se probó con una transacción revertida.
+- Pendiente: la foto del alumno no viaja con la solicitud; el padre la sube después de aprobada.
 
 ## Fase 4: Panel del administrador y avisos (cerrada el 25/12/2026)
 

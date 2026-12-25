@@ -5,7 +5,7 @@ import { connection } from "next/server";
 import { sesionActual } from "@/lib/sesion";
 import { hoyEnEcuador } from "@/lib/grupos";
 import { estadoCobro, nombreConcepto } from "@/lib/pagos";
-import { decidirPago } from "@/app/admin/acciones";
+import { aprobarVinculo, decidirPago, rechazarVinculo } from "@/app/admin/acciones";
 
 const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 const CLASE_CAMPO = "rounded-md border border-zinc-300 px-3 py-2 font-normal text-zinc-900";
@@ -36,6 +36,12 @@ export default async function PaginaAdmin({
 
   const todos = pagos ?? [];
   const nombre = new Map((deportistas ?? []).map((d) => [d.id, `${d.nombres} ${d.apellidos}`]));
+
+  const { data: solicitudes } = await supabase
+    .from("solicitudes_vinculo")
+    .select("id, deportista_id, datos, creado_en")
+    .eq("estado", "pendiente")
+    .order("creado_en", { ascending: true });
 
   // Pagado y confirmado de la mensualidad de este mes, por deportista.
   const pagadoMes = new Map<string, number>();
@@ -118,6 +124,39 @@ export default async function PaginaAdmin({
           {seccion("Al día", grupos.al_dia, "text-green-700")}
           {seccion("Sin cobro (lesionados o retirados)", grupos.no_cobra, "text-zinc-600")}
         </div>
+
+        <section className="rounded-2xl bg-white p-5 shadow-sm">
+          <h2 className="font-semibold text-zinc-900">Solicitudes de vinculación ({(solicitudes ?? []).length})</h2>
+          {(solicitudes ?? []).length === 0 && <p className="mt-2 text-sm text-zinc-500">No hay solicitudes pendientes.</p>}
+          <ul className="mt-3 flex flex-col gap-4">
+            {(solicitudes ?? []).map((s) => {
+              const j = s.datos as {
+                deportista: Record<string, string | null>;
+                representante: Record<string, string | null>;
+              };
+              return (
+                <li key={s.id} className="rounded-xl border border-zinc-200 p-4 text-sm">
+                  <p className="font-medium text-zinc-900">Ficha del club: {nombre.get(s.deportista_id)}</p>
+                  <p className="text-zinc-700">
+                    El padre escribió: {j.deportista.nombres} {j.deportista.apellidos} · Nacimiento: {j.deportista.fecha_nacimiento ?? "sin dato"} · Cédula: {j.deportista.cedula ?? "sin dato"}
+                  </p>
+                  <p className="text-zinc-700">
+                    Padre: {j.representante.nombre_padre ?? "-"} · Celular: {j.representante.celular_padre ?? "-"} · Correo: {j.representante.correo ?? "-"}
+                  </p>
+                  <form action={aprobarVinculo} className="mt-3">
+                    <input type="hidden" name="solicitud_id" value={s.id} />
+                    <button type="submit" className="rounded-md bg-green-700 px-4 py-2 font-semibold text-white">Aprobar vinculación</button>
+                  </form>
+                  <form action={rechazarVinculo} className="mt-2 flex gap-2">
+                    <input type="hidden" name="solicitud_id" value={s.id} />
+                    <input name="nota" placeholder="Motivo (obligatorio si rechazas)" className={CLASE_CAMPO} />
+                    <button type="submit" className="rounded-md bg-[#E20612] px-4 py-2 font-semibold text-white">Rechazar</button>
+                  </form>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
 
         <section className="rounded-2xl bg-white p-5 shadow-sm">
           <h2 className="font-semibold text-zinc-900">Pagos por revisar ({pendientesConEnlace.length})</h2>

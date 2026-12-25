@@ -47,6 +47,13 @@ export default async function PaginaPanel({
     }))
     .filter((x) => x.c.avisar);
 
+  // Solicitudes de vinculación que el padre envió y aún no se revisan.
+  const { data: solicitudesPendientes } = await supabase
+    .from("solicitudes_vinculo")
+    .select("id, datos")
+    .eq("solicitante_id", perfil.id)
+    .eq("estado", "pendiente");
+
   // Foto de cada deportista con enlace temporal (5 minutos).
   const fotos: Record<string, string> = {};
   for (const d of deportistas ?? []) {
@@ -76,6 +83,15 @@ export default async function PaginaPanel({
         {ok && (
           <p className="rounded-md bg-[#FFD109]/20 p-3 text-sm text-zinc-800">{ok}</p>
         )}
+
+        {(solicitudesPendientes ?? []).map((s) => {
+          const datos = s.datos as { deportista: { nombres: string; apellidos: string } };
+          return (
+            <div key={`sol-${s.id}`} className="rounded-md bg-zinc-100 p-3 text-sm text-zinc-700">
+              Solicitud pendiente para {datos.deportista.nombres} {datos.deportista.apellidos}. El administrador la está revisando.
+            </div>
+          );
+        })}
 
         {avisos.map(({ d, c }) => (
           <div
