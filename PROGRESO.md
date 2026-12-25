@@ -1,6 +1,6 @@
 # Progreso: Club Seul Capelo
 
-## Fase 4: Panel del administrador y avisos (en curso)
+## Fase 4: Panel del administrador y avisos (cerrada el 25/12/2026)
 
 ### Hecho
 - [x] Permiso para que el administrador registre pagos confirmados (`0008_admin_pagos.sql`).
@@ -12,8 +12,9 @@
 - [x] Avisos dentro de la app desde 5 días antes del vencimiento hasta ponerse al día.
 
 ### Pendiente
-- [ ] Dar el rol de administrador a la cuenta del club (clubseulcapelo@gmail.com) después de que se registre.
-- [ ] Prueba de punta a punta del administrador con un pago real.
+- [x] Cuenta del club (clubseulcapelo@gmail.com) con rol de administrador (25/12/2026).
+- [x] Prueba del panel del administrador con un pago real (25/12/2026).
+- [x] Corregido: aviso de `Date.now()` en las páginas con fecha de hoy, y aviso de hidratación por extensiones del navegador.
 
 ## Fase 3: Pagos y comprobantes (cerrada el 24/12/2026)
 
