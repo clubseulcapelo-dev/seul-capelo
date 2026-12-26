@@ -5,8 +5,7 @@ import { sesionActual } from "@/lib/sesion";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
 import { hoyEnEcuador } from "@/lib/grupos";
 import { VERSION_CONSENTIMIENTO } from "@/lib/textos";
-
-const CINTURONES = ["blanco", "amarillo", "naranja", "verde", "azul", "rojo", "negro"];
+import { CINTURON_INICIAL, CINTURONES } from "@/lib/cinturones";
 
 function texto(formData: FormData, campo: string): string {
   return String(formData.get(campo) ?? "").trim();
@@ -67,7 +66,7 @@ function leerFicha(formData: FormData, exigirConsentimiento = true) {
 
   // Si nunca ha entrenado: cinturón blanco y sin fecha de ascenso.
   const entrenoAntes = formData.get("ha_entrenado") === "on";
-  let cinturon = "blanco";
+  let cinturon = CINTURON_INICIAL;
   let fechaAscenso: string | null = null;
   if (entrenoAntes) {
     cinturon = texto(formData, "cinturon");

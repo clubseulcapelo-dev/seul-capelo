@@ -1,9 +1,9 @@
 import { TEXTO_CONSENTIMIENTO_DATOS, TEXTO_CONSENTIMIENTO_FOTOS } from "@/lib/textos";
+import { CINTURON_INICIAL, CINTURONES } from "@/lib/cinturones";
 
 type Valores = Record<string, string | null | undefined>;
 
 const CLASE_CAMPO = "rounded-md border border-zinc-300 px-3 py-2 font-normal text-zinc-900";
-const CINTURONES = ["blanco", "amarillo", "naranja", "verde", "azul", "rojo", "negro"];
 
 // Formulario de ficha del deportista. Sirve para crear (sin valores) y para editar (con valores).
 export function FormularioFicha({
@@ -20,7 +20,10 @@ export function FormularioFicha({
   fotoUrl?: string | null;
 }) {
   const v = (campo: string) => valores[campo] ?? "";
-  const entrenoAntes = !!valores.cinturon && valores.cinturon !== "blanco";
+  const entrenoAntes = !!valores.cinturon && valores.cinturon !== CINTURON_INICIAL;
+  // Si el deportista tiene un cinturón guardado que ya no está en la lista, se muestra igual para no perderlo.
+  const opcionesCinturon =
+    valores.cinturon && !CINTURONES.includes(valores.cinturon) ? [valores.cinturon, ...CINTURONES] : CINTURONES;
 
   return (
     <form action={accion} className="flex flex-col gap-6">
@@ -93,10 +96,10 @@ export function FormularioFicha({
         <div className="grid gap-4 sm:grid-cols-3">
           <label className="flex flex-col gap-1 text-sm font-medium">
             Cinturón (si ha entrenado)
-            <select name="cinturon" defaultValue={valores.cinturon || "blanco"} className={CLASE_CAMPO}>
-              {CINTURONES.map((c) => (
+            <select name="cinturon" defaultValue={valores.cinturon || CINTURON_INICIAL} className={CLASE_CAMPO}>
+              {opcionesCinturon.map((c) => (
                 <option key={c} value={c}>
-                  {c.charAt(0).toUpperCase() + c.slice(1)}
+                  {c}
                 </option>
               ))}
             </select>
