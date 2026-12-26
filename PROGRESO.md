@@ -105,3 +105,4 @@
 - El logo se copió a `public/logo-seul.png`. El archivo original `LOGO SEUL FONDO TRANSPARENTE (1).png` queda en la raíz.
 - `CLAUDE.md` menciona `LOGO_SEUL_FONDO_BLANCO.jpg`, que no está en la carpeta. Se usó el PNG transparente.
 - Sin datos reales hasta pasar las pruebas de acceso.
+- Pendiente (dueño): borrar en Supabase Storage la carpeta de un registro de prueba eliminado, en los buckets `comprobantes` (2 archivos) y `fotos` (1 archivo). La base de datos ya está limpia; la eliminación de archivos debe hacerse desde el panel de Storage, no por SQL.
