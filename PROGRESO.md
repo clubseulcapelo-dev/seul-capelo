@@ -11,7 +11,15 @@
 - Fechas de pago de noviembre y diciembre aproximadas (fin de mes).
 - [x] Día de pago por defecto: día 5 (cobro del 1 al 5 de cada mes), para fichas nuevas y alumnos importados.
 
-### Parte 2: vinculación de padres (construida, pendiente de prueba con padres reales)
+### Piloto publicado (26/12/2026)
+- [x] Publicada en Vercel (plan Hobby, gratuito): `https://seul-capelo.vercel.app`.
+- [x] Variables de entorno cargadas en Vercel. Supabase: Site URL y Redirect URL configuradas.
+- [x] Ingreso verificado desde celular con cuenta de padre de prueba.
+- [x] Regla cambiada por decisión del dueño: los padres pueden subir datos reales de sus hijos si lo eligen.
+- Riesgos aceptados: Supabase Free (sin copias automáticas, pausa tras una semana sin actividad) y Vercel Hobby (uso no comercial). Pasar a Pro antes de cobrar formalmente.
+- Guía: `docs/publicar-piloto.md`.
+
+### Parte 2: vinculación de padres (probada: solicitud aprobada 26/12/2026)
 - [x] Tabla de solicitudes con reglas de seguridad (`0009_vinculacion.sql`).
 - [x] Al crear una ficha, si coincide con un alumno ya cargado por el club (por cédula, o por nombre y fecha de nacimiento), se envía una solicitud en lugar de crear otra ficha. El padre no ve datos del alumno precargado.
 - [x] Panel del administrador: solicitudes pendientes, con los datos del padre frente a la ficha del club. Aprobar o rechazar (rechazo con motivo).
