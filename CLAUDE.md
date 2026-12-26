@@ -43,7 +43,7 @@ Todas las tablas llevan `club_id` (futuro multiclub). Nombre, logo, colores y ta
 - Seguridad por filas en la base de datos: nadie ve datos de otra familia ni de otro club.
 - Comprobantes en almacenamiento privado, con enlaces temporales.
 - Claves fuera del código. Copias de seguridad y forma de exportar y eliminar datos.
-- Sin datos reales hasta que pasen las pruebas de acceso.
+- Los padres pueden subir datos reales de sus hijos desde el piloto, si así lo eligen (decisión del dueño, 26/12/2026). Antes de eso, las pruebas de acceso deben estar pasadas.
 
 ## Tecnología sugerida
 Next.js + Supabase (base de datos, acceso, archivos) + Vercel. Antes de empezar, verifica costos y condiciones de cada plan para uso comercial y propón alternativas si conviene.
